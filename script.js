@@ -46,37 +46,18 @@ document.getElementById('film-next').addEventListener('click', () => goToVideo(a
 let scrollTimer;
 strip.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { const left = strip.getBoundingClientRect().left; let nearest = 0, distance = Infinity; cards.forEach((card, index) => { const d = Math.abs(card.getBoundingClientRect().left - left); if (d < distance) { nearest = index; distance = d; } }); if (activeIndex !== nearest) { activeIndex = nearest; strip.querySelectorAll('video').forEach(video => video.pause()); updateDots(); } playActiveVideo(); }, 200); }, {passive:true});
 updateDots();
-// A gentle, synthesized xylophone arrangement of Happy Birthday.
 const soundToggle = document.getElementById('sound-toggle');
-let audioContext, musicTimer, musicEnabled = false;
-const birthdayNotes = [[392,.25],[392,.25],[440,.5],[392,.5],[523.25,.5],[493.88,1],[392,.25],[392,.25],[440,.5],[392,.5],[587.33,.5],[523.25,1],[392,.25],[392,.25],[783.99,.5],[659.25,.5],[523.25,.5],[493.88,.5],[440,1],[698.46,.25],[698.46,.25],[659.25,.5],[523.25,.5],[587.33,.5],[523.25,1.5]];
-function playBirthdayMelody() {
-  if (!musicEnabled || !audioContext) return;
-  let time = audioContext.currentTime + .05;
-  birthdayNotes.forEach(([frequency, beats]) => {
-    const oscillator = audioContext.createOscillator();
-    const overtone = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    const overtoneGain = audioContext.createGain();
-    oscillator.type = 'sine'; oscillator.frequency.value = frequency;
-    overtone.type = 'sine'; overtone.frequency.value = frequency * 3;
-    gain.gain.setValueAtTime(.0001, time); gain.gain.exponentialRampToValueAtTime(.1, time + .01); gain.gain.exponentialRampToValueAtTime(.0001, time + Math.min(.8, beats * .65));
-    overtoneGain.gain.setValueAtTime(.0001, time); overtoneGain.gain.exponentialRampToValueAtTime(.025, time + .01); overtoneGain.gain.exponentialRampToValueAtTime(.0001, time + .12);
-    oscillator.connect(gain).connect(audioContext.destination); overtone.connect(overtoneGain).connect(audioContext.destination);
-    oscillator.start(time); overtone.start(time); oscillator.stop(time + .85); overtone.stop(time + .2); time += beats * .55;
-  });
-  musicTimer = setTimeout(playBirthdayMelody, (time - audioContext.currentTime + 2) * 1000);
-}
+const birthdayMusic = new Audio('assets/happy-birthday-xylophone.wav');
+birthdayMusic.loop = true;
+birthdayMusic.volume = 0.5;
+let musicEnabled = false;
 function setMusic(enabled) {
-  musicEnabled = enabled; clearTimeout(musicTimer);
+  musicEnabled = enabled;
   soundToggle.textContent = enabled ? 'MUSIC ON' : 'MUSIC OFF';
-  soundToggle.setAttribute('aria-pressed', String(enabled)); soundToggle.setAttribute('aria-label', enabled ? 'Turn birthday music off' : 'Turn birthday music on');
-  if (enabled) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) { musicEnabled = false; soundToggle.textContent = 'MUSIC UNAVAILABLE'; return; }
-    audioContext ||= new AudioContextClass();
-    audioContext.resume().then(() => { if (musicEnabled) playBirthdayMelody(); });
-  } else if (audioContext) { audioContext.close(); audioContext = null; }
+  soundToggle.setAttribute('aria-pressed', String(enabled));
+  soundToggle.setAttribute('aria-label', enabled ? 'Turn birthday music off' : 'Turn birthday music on');
+  if (enabled) birthdayMusic.play().catch(() => { musicEnabled = false; soundToggle.textContent = 'MUSIC OFF'; soundToggle.setAttribute('aria-pressed', 'false'); soundToggle.setAttribute('aria-label', 'Turn birthday music on'); });
+  else birthdayMusic.pause();
 }
 soundToggle.addEventListener('click', () => setMusic(!musicEnabled));
 document.getElementById('open').addEventListener('click', () => { document.getElementById('splash').classList.add('is-open'); document.body.classList.remove('locked'); document.querySelector('.brand').focus(); playActiveVideo(); });
