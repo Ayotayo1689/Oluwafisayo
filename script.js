@@ -47,19 +47,14 @@ let scrollTimer;
 strip.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { const left = strip.getBoundingClientRect().left; let nearest = 0, distance = Infinity; cards.forEach((card, index) => { const d = Math.abs(card.getBoundingClientRect().left - left); if (d < distance) { nearest = index; distance = d; } }); if (activeIndex !== nearest) { activeIndex = nearest; strip.querySelectorAll('video').forEach(video => video.pause()); updateDots(); } playActiveVideo(); }, 200); }, {passive:true});
 updateDots();
 const soundToggle = document.getElementById('sound-toggle');
-const birthdayMusic = new Audio('assets/happy-birthday-xylophone.wav');
-birthdayMusic.loop = true;
-birthdayMusic.volume = 0.5;
-let musicEnabled = false;
+const birthdayMusic = new Audio('assets/happy-birthday-piano.wav');
+birthdayMusic.loop = true; birthdayMusic.volume = 0.45;
 function setMusic(enabled) {
-  musicEnabled = enabled;
-  soundToggle.classList.toggle('is-playing', enabled);
-  soundToggle.setAttribute('aria-pressed', String(enabled));
-  soundToggle.setAttribute('aria-label', enabled ? 'Turn birthday music off' : 'Turn birthday music on');
-  if (enabled) birthdayMusic.play().catch(() => { musicEnabled = false; soundToggle.classList.remove('is-playing'); soundToggle.setAttribute('aria-pressed', 'false'); soundToggle.setAttribute('aria-label', 'Turn birthday music on'); });
-  else birthdayMusic.pause();
+  if (!enabled) { birthdayMusic.pause(); updateSound(false); return; }
+  birthdayMusic.play().then(() => updateSound(true)).catch(() => updateSound(false));
 }
-soundToggle.addEventListener('click', () => setMusic(!musicEnabled));
-document.getElementById('open').addEventListener('click', () => { document.getElementById('splash').classList.add('is-open'); document.body.classList.remove('locked'); document.querySelector('.brand').focus(); playActiveVideo(); });
+function updateSound(enabled) { soundToggle.classList.toggle('is-playing', enabled); soundToggle.setAttribute('aria-pressed', String(enabled)); soundToggle.setAttribute('aria-label', enabled ? 'Turn birthday music off' : 'Turn birthday music on'); }
+soundToggle.addEventListener('click', () => setMusic(birthdayMusic.paused));
+document.getElementById('open').addEventListener('click', () => { document.getElementById('splash').classList.add('is-open'); document.body.classList.remove('locked'); document.querySelector('.brand').focus(); playActiveVideo(); setMusic(true); });
 const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
