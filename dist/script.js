@@ -1,0 +1,37 @@
+const splashPhotos = ['assets/DSC_0530-2.JPG.jpeg', 'assets/DSC_0513.JPG.jpeg', 'assets/DSC_0529.JPG.jpeg'];
+document.querySelectorAll('.splash-slide').forEach((slide, index) => { slide.style.backgroundImage = `url("${splashPhotos[index]}")`; });
+document.querySelectorAll('[data-photo]').forEach(el => el.style.backgroundImage = `url("${photos[Number(el.dataset.photo)]}")`);
+document.querySelector('.hero-photo').style.backgroundImage = 'url("assets/DSC_0513-2.JPG.jpeg")';
+document.querySelector('.intro-image').style.backgroundImage = 'url("assets/DSC_0530.JPG.jpeg")';
+const grid = document.getElementById('photo-grid');
+photos.forEach((src, index) => { const item = document.createElement('div'); item.className = 'gallery-item reveal'; const img = document.createElement('img'); img.src = src; img.alt = `A favorite photo of you ${index + 1}`; img.loading = 'lazy'; item.appendChild(img); grid.appendChild(item); });
+const strip = document.getElementById('film-strip');
+films.forEach((src, index) => { const card = document.createElement('div'); card.className = 'film-card'; const video = document.createElement('video'); video.src = src; video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'metadata'; video.setAttribute('aria-label', `Birthday memory ${index + 1}`); const label = document.createElement('p'); label.textContent = `A LITTLE MOMENT  /  ${String(index + 1).padStart(2, '0')}`; card.append(video, label); strip.appendChild(card); });
+const videos = [...strip.querySelectorAll('video')];
+let scheduled = false;
+function updatePlayingVideo() {
+  scheduled = false;
+  const bounds = strip.getBoundingClientRect();
+  const visible = !document.body.classList.contains('locked') && !document.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight;
+  const center = (Math.max(bounds.left, 0) + Math.min(bounds.right, window.innerWidth)) / 2;
+  let selected = null;
+  let distance = Infinity;
+  if (visible) videos.forEach(video => {
+    const rect = video.getBoundingClientRect();
+    if (rect.right <= bounds.left || rect.left >= bounds.right) return;
+    const currentDistance = Math.abs((rect.left + rect.right) / 2 - center);
+    if (currentDistance < distance) { selected = video; distance = currentDistance; }
+  });
+  videos.forEach(video => {
+    if (video === selected) { if (video.paused) video.play().catch(() => {}); }
+    else if (!video.paused) video.pause();
+  });
+}
+function scheduleVideoUpdate() { if (!scheduled) { scheduled = true; requestAnimationFrame(updatePlayingVideo); } }
+strip.addEventListener('scroll', scheduleVideoUpdate, { passive: true });
+window.addEventListener('scroll', scheduleVideoUpdate, { passive: true });
+window.addEventListener('resize', scheduleVideoUpdate);
+document.addEventListener('visibilitychange', scheduleVideoUpdate);
+document.getElementById('open').addEventListener('click', () => { document.getElementById('splash').classList.add('is-open'); document.body.classList.remove('locked'); document.querySelector('.brand').focus(); scheduleVideoUpdate(); });
+const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
