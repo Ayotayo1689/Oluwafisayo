@@ -46,8 +46,6 @@ function goToVideo(index) {
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => { programmaticScroll = false; }, 600);
 }
-document.getElementById('film-prev').addEventListener('click', () => goToVideo(activeIndex - 1));
-document.getElementById('film-next').addEventListener('click', () => goToVideo(activeIndex + 1));
 strip.addEventListener('pointerdown', () => { programmaticScroll = false; clearTimeout(scrollTimer); clearInterval(carouselTimer); }, {passive:true});
 strip.addEventListener('scroll', () => {
   if (programmaticScroll) return;
