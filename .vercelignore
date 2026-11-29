@@ -1,2 +1,4 @@
 ﻿dist/
 .vercel/
+.tools/
+/assets/*.mp4

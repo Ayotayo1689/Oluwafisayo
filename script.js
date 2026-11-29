@@ -6,7 +6,7 @@ document.querySelector('.intro-image').style.backgroundImage = 'url("assets/DSC_
 const grid = document.getElementById('photo-grid');
 photos.forEach((src, index) => { const item = document.createElement('div'); item.className = 'gallery-item reveal'; const img = document.createElement('img'); img.src = src; img.alt = `A favorite photo of you ${index + 1}`; img.loading = 'lazy'; item.appendChild(img); grid.appendChild(item); });
 const strip = document.getElementById('film-strip');
-films.forEach((src, index) => { const card = document.createElement('div'); card.className = 'film-card'; const video = document.createElement('video'); video.src = src; video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'metadata'; video.setAttribute('aria-label', `Birthday memory ${index + 1}`); const label = document.createElement('p'); label.textContent = `A LITTLE MOMENT  /  ${String(index + 1).padStart(2, '0')}`; card.append(video, label); strip.appendChild(card); });
+films.forEach((src, index) => { const card = document.createElement('div'); card.className = 'film-card'; const video = document.createElement('video'); video.dataset.src = src; video.poster = photos[index % photos.length]; video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.preload = 'none'; video.setAttribute('aria-label', `Birthday memory ${index + 1}`); const label = document.createElement('p'); label.textContent = `A LITTLE MOMENT  /  ${String(index + 1).padStart(2, '0')}`; card.append(video, label); strip.appendChild(card); });
 const videos = [...strip.querySelectorAll('video')];
 let scheduled = false;
 function updatePlayingVideo() {
@@ -22,12 +22,25 @@ function updatePlayingVideo() {
     const currentDistance = Math.abs((rect.left + rect.right) / 2 - center);
     if (currentDistance < distance) { selected = video; distance = currentDistance; }
   });
-  videos.forEach(video => {
+  const selectedIndex = videos.indexOf(selected);
+  videos.forEach((video, index) => {
+    if (selectedIndex >= 0 && Math.abs(index - selectedIndex) <= 1 && !video.src) {
+      video.preload = 'auto';
+      video.src = video.dataset.src;
+      video.load();
+    }
     if (video === selected) { if (video.paused) video.play().catch(() => {}); }
     else if (!video.paused) video.pause();
   });
 }
 function scheduleVideoUpdate() { if (!scheduled) { scheduled = true; requestAnimationFrame(updatePlayingVideo); } }
+const filmPreloader = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    videos.slice(0, 3).forEach(video => { if (!video.src) { video.preload = 'auto'; video.src = video.dataset.src; video.load(); } });
+    filmPreloader.disconnect();
+  }
+}, { rootMargin: '800px 0px' });
+filmPreloader.observe(strip);
 strip.addEventListener('scroll', scheduleVideoUpdate, { passive: true });
 window.addEventListener('scroll', scheduleVideoUpdate, { passive: true });
 window.addEventListener('resize', scheduleVideoUpdate);
