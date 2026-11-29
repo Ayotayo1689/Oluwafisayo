@@ -53,10 +53,10 @@ birthdayMusic.volume = 0.5;
 let musicEnabled = false;
 function setMusic(enabled) {
   musicEnabled = enabled;
-  soundToggle.textContent = enabled ? 'MUSIC ON' : 'MUSIC OFF';
+  soundToggle.classList.toggle('is-playing', enabled);
   soundToggle.setAttribute('aria-pressed', String(enabled));
   soundToggle.setAttribute('aria-label', enabled ? 'Turn birthday music off' : 'Turn birthday music on');
-  if (enabled) birthdayMusic.play().catch(() => { musicEnabled = false; soundToggle.textContent = 'MUSIC OFF'; soundToggle.setAttribute('aria-pressed', 'false'); soundToggle.setAttribute('aria-label', 'Turn birthday music on'); });
+  if (enabled) birthdayMusic.play().catch(() => { musicEnabled = false; soundToggle.classList.remove('is-playing'); soundToggle.setAttribute('aria-pressed', 'false'); soundToggle.setAttribute('aria-label', 'Turn birthday music on'); });
   else birthdayMusic.pause();
 }
 soundToggle.addEventListener('click', () => setMusic(!musicEnabled));
