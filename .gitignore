@@ -1,2 +1,4 @@
 ﻿.vercel/
 .tools/
+config.bat
+node_modules
