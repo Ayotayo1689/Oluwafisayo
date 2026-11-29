@@ -9,27 +9,29 @@ const strip = document.getElementById('film-strip');
 films.forEach((src, index) => { const card = document.createElement('div'); card.className = 'film-card'; const video = document.createElement('video'); video.dataset.src = src; video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.preload = 'none'; video.setAttribute('aria-label', `Birthday memory ${index + 1}`); const label = document.createElement('p'); label.textContent = `A LITTLE MOMENT  /  ${String(index + 1).padStart(2, '0')}`; card.append(video, label); strip.appendChild(card); });
 const videos = [...strip.querySelectorAll('video')];
 let scheduled = false;
+let activeVideo = null;
 function updatePlayingVideo() {
   scheduled = false;
   const bounds = strip.getBoundingClientRect();
   const visible = !document.body.classList.contains('locked') && !document.hidden && bounds.bottom > 0 && bounds.top < window.innerHeight;
-  const center = (Math.max(bounds.left, 0) + Math.min(bounds.right, window.innerWidth)) / 2;
+  const snapStart = Math.max(bounds.left, 0);
   let selected = null;
   let distance = Infinity;
   if (visible) videos.forEach(video => {
     const rect = video.getBoundingClientRect();
     if (rect.right <= bounds.left || rect.left >= bounds.right) return;
-    const currentDistance = Math.abs((rect.left + rect.right) / 2 - center);
+    const currentDistance = Math.abs(rect.left - snapStart);
     if (currentDistance < distance) { selected = video; distance = currentDistance; }
   });
   const selectedIndex = videos.indexOf(selected);
+  activeVideo = selected;
   videos.forEach((video, index) => {
     if (selectedIndex >= 0 && Math.abs(index - selectedIndex) <= 1 && !video.src) {
       video.preload = 'auto';
       video.src = video.dataset.src;
       video.load();
     }
-    if (video === selected) { if (video.paused) video.play().catch(() => {}); }
+    if (video === selected) { if (video.paused) video.play().then(() => { if (activeVideo !== video) video.pause(); }).catch(() => {}); }
     else if (!video.paused) video.pause();
   });
 }

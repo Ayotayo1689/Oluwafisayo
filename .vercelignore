@@ -2,3 +2,4 @@
 .vercel/
 .tools/
 /assets/*.mp4
+/assets/optimized/
