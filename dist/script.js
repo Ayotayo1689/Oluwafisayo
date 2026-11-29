@@ -41,10 +41,13 @@ function resetCarouselTimer() {
 function goToVideo(index) {
   activeIndex = (index + videos.length) % videos.length;
   programmaticScroll = true;
-  strip.scrollTo({left: videos[activeIndex].parentElement.offsetLeft - strip.offsetLeft, behavior: 'smooth'});
-  syncCarousel(); resetCarouselTimer();
+  const target = strip.scrollLeft + videos[activeIndex].getBoundingClientRect().left - strip.getBoundingClientRect().left;
+  videos.forEach(video => { if (video !== videos[activeIndex]) video.pause(); });
+  prepareVideo(activeIndex);
+  strip.scrollTo({left: target, behavior: 'smooth'});
+  resetCarouselTimer();
   clearTimeout(scrollTimer);
-  scrollTimer = setTimeout(() => { programmaticScroll = false; }, 600);
+  scrollTimer = setTimeout(() => { programmaticScroll = false; syncCarousel(); }, 600);
 }
 strip.addEventListener('pointerdown', () => { programmaticScroll = false; clearTimeout(scrollTimer); clearInterval(carouselTimer); }, {passive:true});
 strip.addEventListener('scroll', () => {
